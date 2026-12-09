@@ -340,12 +340,12 @@ export default function ProfileCard({ cfg, ready = true, viewCount = null, nowPl
         {/* Optional call-to-action button (main landing only) */}
         {cta && (
           <a href={cta.href} style={{
-            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-            marginTop: 26, padding: '15px 20px', borderRadius: 999, textDecoration: 'none',
-            background: accent, color: '#fff', fontWeight: 700, fontSize: 16, letterSpacing: '0.01em',
-            boxShadow: `0 8px 28px ${A(0.38)}`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+            marginTop: 22, padding: '10px 16px', borderRadius: 12, textDecoration: 'none',
+            background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.14)',
+            color: 'rgba(255,255,255,0.92)', fontWeight: 500, fontSize: 14,
           }}>
-            {cta.label} <span aria-hidden>→</span>
+            {cta.label} <span aria-hidden style={{ opacity: 0.6 }}>→</span>
           </a>
         )}
 
