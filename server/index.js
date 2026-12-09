@@ -6,6 +6,40 @@ const fs          = require('fs');
 const compression = require('compression');
 const app         = express();
 
+/* ── /pics → OLIK photography portfolio ─────────────────────────────────
+   The portfolio is a separate Next.js app (its own Railway project) built
+   with basePath "/pics". Proxy everything under /pics to it, before body
+   parsing and compression so requests and responses pass through untouched. */
+const PICS_UPSTREAM = (process.env.PICS_UPSTREAM || 'https://olik-production.up.railway.app').replace(/\/$/, '');
+const HOP = new Set(['connection', 'keep-alive', 'transfer-encoding', 'upgrade', 'te', 'trailer',
+  'proxy-authorization', 'proxy-authenticate', 'host', 'content-length', 'content-encoding']);
+app.use(async (req, res, next) => {
+  if (!/^\/pics(?:[/?]|$)/.test(req.originalUrl)) return next();
+  try {
+    const headers = {};
+    for (const [k, v] of Object.entries(req.headers)) if (!HOP.has(k)) headers[k] = v;
+    headers['accept-encoding'] = 'identity';
+    headers['x-forwarded-host'] = req.headers.host || 'olik.app';
+    headers['x-forwarded-proto'] = 'https';
+    const hasBody = !['GET', 'HEAD'].includes(req.method);
+    const upstream = await fetch(PICS_UPSTREAM + req.originalUrl, {
+      method: req.method,
+      headers,
+      body: hasBody ? req : undefined,
+      duplex: hasBody ? 'half' : undefined,
+      redirect: 'manual',
+    });
+    res.status(upstream.status);
+    upstream.headers.forEach((v, k) => { if (!HOP.has(k)) res.setHeader(k, v); });
+    if (!upstream.body) return res.end();
+    const { Readable } = require('stream');
+    Readable.fromWeb(upstream.body).on('error', () => res.destroy()).pipe(res);
+  } catch (e) {
+    if (!res.headersSent) res.status(502).type('text').send('Portfolio unavailable');
+    else res.destroy();
+  }
+});
+
 app.use(compression());
 
 const allowedOrigins = [
