@@ -71,5 +71,5 @@ export default function Landing() {
     };
   }, []);
 
-  return <ProfileCard cfg={cfg} ready={ready} viewCount={viewCount} nowPlaying={nowPlaying} brand="olik.app" />;
+  return <ProfileCard cfg={cfg} ready={ready} viewCount={viewCount} nowPlaying={nowPlaying} brand="olik.app" cta={{ label: 'Car photos', href: '/pics' }} />;
 }

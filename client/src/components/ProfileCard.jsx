@@ -73,8 +73,9 @@ const EMBERS = [
  *   viewCount  — number to show in the watermark, or null to hide
  *   nowPlaying — Spotify now-playing payload, or null (owner page only)
  *   brand      — watermark label, e.g. "olik.app" or "olik.app/jane"
+ *   cta        — optional big button { label, href } shown above the socials
  */
-export default function ProfileCard({ cfg, ready = true, viewCount = null, nowPlaying = null, brand }) {
+export default function ProfileCard({ cfg, ready = true, viewCount = null, nowPlaying = null, brand, cta = null }) {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [clock, setClock] = useState('');
   const [bursts, setBursts] = useState([]);
@@ -334,6 +335,18 @@ export default function ProfileCard({ cfg, ready = true, viewCount = null, nowPl
               </span>
             ))}
           </div>
+        )}
+
+        {/* Optional call-to-action button (main landing only) */}
+        {cta && (
+          <a href={cta.href} style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+            marginTop: 26, padding: '15px 20px', borderRadius: 999, textDecoration: 'none',
+            background: accent, color: '#fff', fontWeight: 700, fontSize: 16, letterSpacing: '0.01em',
+            boxShadow: `0 8px 28px ${A(0.38)}`,
+          }}>
+            {cta.label} <span aria-hidden>→</span>
+          </a>
         )}
 
         {/* Socials */}
